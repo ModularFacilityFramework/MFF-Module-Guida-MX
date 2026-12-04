@@ -1,9 +1,10 @@
 {
   "id": "guidamx",
   "label": "guida-MX",
-  "version": "0.1.34",
+  "version": "0.1.35",
   "tablePrefix": "guidamx_",
   "mountPath": "/guidamx",
+  "parent": "mx",
   "backendEntry": "backend/index.js",
   "frontendEntry": "frontend/index.js"
 }
