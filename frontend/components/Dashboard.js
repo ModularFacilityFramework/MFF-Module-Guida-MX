@@ -53,11 +53,22 @@ function tabStyle(isActive) {
 }
 
 const loadingStyle = { textAlign: 'center', padding: '20px' };
+const helpIconStyle = { marginLeft: 'auto', alignSelf: 'center', padding: '0 8px' };
+
+// Which help page (docs/help/<module id>/) a "?" in the tab bar opens for
+// each inner tab. The Overview inner tab is described on the page named after
+// the registered tab key; the module overview is a separate page.
+const HELP_PAGES = {
+  overview: { page: manifest.id, anchor: 'the-tab' },
+  'page-access': { page: 'page-access' }
+};
 
 function Dashboard({ coreApi }) {
   const { api, useAuth, useRoles, usePageState } = coreApi;
   const { userData } = useAuth();
   const { canManageUsers, roles: userRoles } = useRoles(userData);
+  // Core >= 0.1.303; an older core has no help, so draw nothing.
+  const HelpIcon = (coreApi.ui && coreApi.ui.HelpIcon) || (() => null);
 
   // PageAccessTab.js writes this same config - staff always see every tab
   // (same as elsewhere in this module), everyone else only sees a tab once
@@ -86,6 +97,7 @@ function Dashboard({ coreApi }) {
   const currentTab = visibleTabs.find(t => t.key === activeTab) || visibleTabs[0];
   if (!currentTab) return <div style={loadingStyle}>You don't have access to any tab in this module.</div>;
   const ActiveComponent = currentTab.component;
+  const help = HELP_PAGES[currentTab.key];
 
   return (
     <div>
@@ -99,6 +111,11 @@ function Dashboard({ coreApi }) {
             {tab.label}
           </div>
         ))}
+        {help && (
+          <div style={helpIconStyle}>
+            <HelpIcon module={manifest.id} page={help.page} anchor={help.anchor} label={currentTab.label} />
+          </div>
+        )}
       </div>
       <ActiveComponent coreApi={coreApi} />
     </div>

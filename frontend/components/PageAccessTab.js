@@ -47,6 +47,9 @@ const savedChipStyle = { display: 'inline-block', padding: '2px 6px', margin: '0
 function PageAccessTab({ coreApi }) {
   const { api, usePageState, useSortedRows } = coreApi;
   const { SortHeader } = coreApi.ui;
+  // Field tips from docs/help/<module id>/tips.md (core >= 0.1.303); without
+  // HelpTip, or without a tip, the label is drawn unchanged.
+  const HelpTip = coreApi.ui.HelpTip || (({ children }) => children || null);
   // Whether this user may save, asked from the server (the same role check
   // the PUT uses), so the tab never offers a Save the server would refuse.
   // null while the answer is pending.
@@ -120,9 +123,13 @@ function PageAccessTab({ coreApi }) {
         <table style={tableStyle}>
           <thead style={theadStyle}>
             <tr>
-              <SortHeader table={table} column="page" style={thStyle}>Page</SortHeader>
+              <SortHeader table={table} column="page" label="Page" style={thStyle}>
+                <HelpTip module={manifest.id} tab="page-access" tipKey="page">Page</HelpTip>
+              </SortHeader>
               {roles.map(role => (
-                <SortHeader key={role} table={table} column={roleColumn(role)} label={role} style={thStyle}>{role}</SortHeader>
+                <SortHeader key={role} table={table} column={roleColumn(role)} label={role} style={thStyle}>
+                  <HelpTip module={manifest.id} tab="page-access" tipKey="role">{role}</HelpTip>
+                </SortHeader>
               ))}
             </tr>
           </thead>
