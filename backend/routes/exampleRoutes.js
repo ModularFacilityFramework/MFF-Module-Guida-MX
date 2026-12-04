@@ -18,7 +18,8 @@ module.exports = function buildRouter(coreApi) {
       );
       res.json(rows);
     } catch (err) {
-      res.status(500).json({ error: 'Failed to fetch things', message: err.message });
+      console.error('guidamx: failed to fetch things:', err);
+      res.status(500).json({ error: 'Failed to fetch things' });
     } finally {
       if (conn) conn.release();
     }
@@ -26,8 +27,10 @@ module.exports = function buildRouter(coreApi) {
 
   // POST /api/guidamx/things - staff-only example (checkRole gate)
   router.post('/things', coreApi.authenticateToken, coreApi.checkRole(['developer', 'administrator']), async (req, res) => {
-    const { name } = req.body;
+    const raw = (req.body || {}).name;
+    const name = typeof raw === 'string' ? raw.trim() : '';
     if (!name) return res.status(400).json({ error: 'name is required' });
+    if (name.length > 255) return res.status(400).json({ error: 'name is too long (255 characters at most)' });
 
     let conn;
     try {
@@ -40,7 +43,8 @@ module.exports = function buildRouter(coreApi) {
       // core's own pool config) - result.insertId is already a plain Number.
       res.status(201).json({ id: result.insertId, name, owner_id: req.user.id });
     } catch (err) {
-      res.status(500).json({ error: 'Failed to create thing', message: err.message });
+      console.error('guidamx: failed to create thing:', err);
+      res.status(500).json({ error: 'Failed to create thing' });
     } finally {
       if (conn) conn.release();
     }
