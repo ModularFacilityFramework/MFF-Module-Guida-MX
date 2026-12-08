@@ -48,6 +48,7 @@ function tabStyle(isActive) {
   };
 }
 
+const emptyStyle = { textAlign: 'center', padding: '20px', color: 'var(--ink-muted)' };
 const helpIconStyle = { marginLeft: 'auto', alignSelf: 'center', padding: '0 8px' };
 
 // Which help page (docs/help/<module id>/) a "?" in the tab bar opens for
@@ -59,6 +60,12 @@ const HELP_PAGES = {
 
 function Dashboard({ coreApi }) {
   const { usePageState } = coreApi;
+  // Core's Access page decides which of this module's declared pages
+  // (module.manifest.json "pages") the user has. pages is null while unknown
+  // or on a core without page access: then every tab shows.
+  const moduleAccess = coreApi.useModuleAccess ? coreApi.useModuleAccess(manifest.id) : null;
+  const pages = moduleAccess && Array.isArray(moduleAccess.pages) ? moduleAccess.pages : null;
+  const tabs = pages ? TABS.filter(t => pages.includes(t.key)) : TABS;
   // Core >= 0.1.303; an older core has no help, so draw nothing.
   const HelpIcon = (coreApi.ui && coreApi.ui.HelpIcon) || (() => null);
 
@@ -68,14 +75,15 @@ function Dashboard({ coreApi }) {
   // falls back to the first tab without an error.
   const [activeTab, setActiveTab] = usePageState(`${manifest.id}.dashboard.tab`, 'overview', ALL_TAB_KEYS);
 
-  const currentTab = TABS.find(t => t.key === activeTab) || TABS[0];
+  const currentTab = tabs.find(t => t.key === activeTab) || tabs[0];
+  if (!currentTab) return <div style={emptyStyle}>You have no access to any part of guida-MX. Ask the facility staff.</div>;
   const ActiveComponent = currentTab.component;
   const help = HELP_PAGES[currentTab.key];
 
   return (
     <div>
       <div style={tabBarStyle}>
-        {TABS.map(tab => (
+        {tabs.map(tab => (
           <div
             key={tab.key}
             style={tabStyle(tab.key === currentTab.key)}
