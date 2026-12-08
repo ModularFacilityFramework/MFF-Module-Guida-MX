@@ -27,7 +27,7 @@ module.exports = function buildRouter(coreApi) {
 
   // POST /api/guidamx/things - write access to the 'overview' page, and
   // (this example only) developer or administrator
-  router.post('/things', coreApi.authenticateToken, coreApi.requirePage('overview'), coreApi.checkRole(['developer', 'administrator']), async (req, res) => {
+  router.post('/things', coreApi.authenticateToken, coreApi.requirePage('overview', { level: 'write' }), coreApi.checkRole(['developer', 'administrator']), async (req, res) => {
     const raw = (req.body || {}).name;
     const name = typeof raw === 'string' ? raw.trim() : '';
     if (!name) return res.status(400).json({ error: 'name is required' });
