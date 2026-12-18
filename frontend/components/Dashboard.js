@@ -4,9 +4,8 @@
 // the persistent shell (registerMenuPage case) - either way core already
 // applies the outer page padding/background, so this component starts
 // directly with its own sub-tab bar, no full-page wrapper of its own and no
-// page heading (the tab already names the page). Colours are core's CSS
-// variables only, never hex, so dark mode comes for free - see
-// docs/MFF-Core_module-ui-guide.md, "Theme and layout" and "Colours".
+// page heading (the tab already names the page). Styles are core's shared
+// mff- classes only - see docs/MFF-Core_module-ui-guide.md, "Shared styles".
 //
 // Add a new tab here for every real page/section this module grows.
 // Who may open this module is decided by core's Access page alone; this
@@ -26,31 +25,6 @@ const TABS = [
 // default instead of an error.
 const ALL_TAB_KEYS = TABS.map(t => t.key);
 
-// Sub-tab bar, same rules as core's own tab row (ui-guide, "Recurring layout
-// patterns"). Core already pads the page by 8 px, so there is no padding or
-// card of our own around the content, only a small gap under the bar.
-const tabBarStyle = {
-  display: 'flex',
-  borderBottom: '1px solid var(--line)',
-  marginBottom: 'var(--page-padding)',
-  backgroundColor: 'var(--surface-alt)'
-};
-
-function tabStyle(isActive) {
-  return {
-    padding: '6px 14px',
-    cursor: 'pointer',
-    backgroundColor: isActive ? 'var(--surface)' : 'transparent',
-    borderBottom: isActive ? '2px solid var(--brand)' : '2px solid transparent',
-    color: isActive ? 'var(--brand)' : 'var(--ink)',
-    fontWeight: isActive ? 600 : 'normal',
-    fontSize: '13px'
-  };
-}
-
-const emptyStyle = { textAlign: 'center', padding: '20px', color: 'var(--ink-muted)' };
-const helpIconStyle = { marginLeft: 'auto', alignSelf: 'center', padding: '0 8px' };
-
 // Which help page (docs/help/<module id>/) a "?" in the tab bar opens for
 // each inner tab. The Overview inner tab is described on the page named after
 // the registered tab key; the module overview is a separate page.
@@ -63,7 +37,7 @@ function Dashboard({ coreApi }) {
   // Core's Access page decides which of this module's declared pages
   // (module.manifest.json "pages") the user has.
   const { pages } = coreApi.useModuleAccess(manifest.id);
-  const tabs = pages ? TABS.filter(t => pages.includes(t.key)) : TABS;
+  const tabs = TABS.filter(t => pages.includes(t.key));
   const { HelpIcon } = coreApi.ui;
 
   // The selected tab is remembered per user (survives leaving the page, a
@@ -73,26 +47,30 @@ function Dashboard({ coreApi }) {
   const [activeTab, setActiveTab] = usePageState(`${manifest.id}.dashboard.tab`, 'overview', ALL_TAB_KEYS);
 
   const currentTab = tabs.find(t => t.key === activeTab) || tabs[0];
-  if (!currentTab) return <div style={emptyStyle}>You have no access to any part of guida-MX. Ask the facility staff.</div>;
+  if (!currentTab) return <div className="mff-empty">You have no access to any part of guida-MX. Ask the facility staff.</div>;
   const ActiveComponent = currentTab.component;
   const help = HELP_PAGES[currentTab.key];
 
   return (
     <div>
-      <div style={tabBarStyle}>
+      <div className="mff-tabs mff-subtabs" role="tablist">
         {tabs.map(tab => (
-          <div
+          <button
             key={tab.key}
-            style={tabStyle(tab.key === currentTab.key)}
+            type="button"
+            role="tab"
+            className="mff-tab"
+            aria-selected={tab.key === currentTab.key}
             onClick={() => setActiveTab(tab.key)}
           >
             {tab.label}
-          </div>
+          </button>
         ))}
         {help && (
-          <div style={helpIconStyle}>
+          <>
+            <span className="mff-spacer" />
             <HelpIcon module={manifest.id} page={help.page} anchor={help.anchor} label={currentTab.label} />
-          </div>
+          </>
         )}
       </div>
       <ActiveComponent coreApi={coreApi} />
