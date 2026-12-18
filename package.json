@@ -2,7 +2,7 @@
   "name": "mff-module-guidamx",
   "version": "0.1.0",
   "private": true,
-  "description": "MFF module guidamx: the guida-MX program, installed into the MX module.",
+  "description": "MFF module guidamx: the guida-MX program.",
   "engines": {
     "node": ">=20.0.0"
   },
