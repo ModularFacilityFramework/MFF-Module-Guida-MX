@@ -61,13 +61,10 @@ const HELP_PAGES = {
 function Dashboard({ coreApi }) {
   const { usePageState } = coreApi;
   // Core's Access page decides which of this module's declared pages
-  // (module.manifest.json "pages") the user has. pages is null while unknown
-  // or on a core without page access: then every tab shows.
-  const moduleAccess = coreApi.useModuleAccess ? coreApi.useModuleAccess(manifest.id) : null;
-  const pages = moduleAccess && Array.isArray(moduleAccess.pages) ? moduleAccess.pages : null;
+  // (module.manifest.json "pages") the user has.
+  const { pages } = coreApi.useModuleAccess(manifest.id);
   const tabs = pages ? TABS.filter(t => pages.includes(t.key)) : TABS;
-  // Core >= 0.1.303; an older core has no help, so draw nothing.
-  const HelpIcon = (coreApi.ui && coreApi.ui.HelpIcon) || (() => null);
+  const { HelpIcon } = coreApi.ui;
 
   // The selected tab is remembered per user (survives leaving the page, a
   // reload and a logout) - see "usePageState" in docs/MFF-Core_module-core-api.md.

@@ -3,7 +3,6 @@
 // no work of its own yet, so it answers null and core lists it under "Nothing
 // to report". Once it holds real work, say it here.
 module.exports = function registerDailyReport(coreApi) {
-  if (!coreApi.registerDailyReport) return;
   // A fault here must never stop the module from loading.
   try {
     coreApi.registerDailyReport(async () => null, { area: 'data' });
